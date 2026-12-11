@@ -1,7 +1,7 @@
 import { defineConfig } from "astro/config";
 import courseGraph from "astro-course-university";
 import universityTheme from "astro-theme-university";
-import { astromotion, deckRemarkPlugins } from "astromotion";
+import * as astromotion from "astromotion";
 import { courseMeta } from "./src/course-config.ts";
 import { courseApiCollections } from "./src/site-config.ts";
 import { gitOrigin, resolveDeployment } from "./scripts/pages-base.ts";
@@ -28,27 +28,25 @@ export default defineConfig({
       brandCss: "astro-theme-slop/slop.css",
       imageFormat: "avif",
       llmsTxt: true,
-      // The theme owns the markdown plugin chain, so astromotion's slide
-      // plugins (slide breaks, classes, backgrounds, notes, QR codes) are
-      // handed to it rather than registered separately. Each one gates on
-      // `.deck.mdx`, so ordinary pages are untouched.
-      extraRemarkPlugins: deckRemarkPlugins,
+      // Slide decks: every `.deck.mdx` under src/decks/ becomes a Reveal.js page
+      // at /decks/<name>/. The theme registers astromotion (passed in here) and
+      // its slide plugins, which gate on `.deck.mdx` so ordinary pages are
+      // untouched. The theme's deck stylesheet reads the same brand tokens the
+      // site does, so a deck arrives already wearing the Slop palette --- see
+      // src/decks/theme.css. `fontVariables` makes the deck page emit the
+      // @font-face for the theme's body font, which the deck styles ask for by
+      // name.
+      decks: {
+        astromotion,
+        theme: "./src/decks/theme.css",
+        fontVariables: ["--font-public-sans"],
+      },
     }),
     courseGraph({
       collections: courseApiCollections,
       timezone: "Australia/Canberra",
       course: courseMeta,
       canonicalUrl: `https://courses.slop.university/${courseMeta.code}/`,
-    }),
-    // Slide decks: every `.deck.mdx` under src/decks/ becomes a Reveal.js page
-    // at /decks/<name>/. The theme's deck stylesheet reads the same brand
-    // tokens the site does, so a deck arrives already wearing the Slop palette
-    // --- see src/decks/theme.css. `fontVariables` makes the deck page emit the
-    // @font-face for the theme's body font, which the deck styles ask for by
-    // name.
-    astromotion({
-      theme: "./src/decks/theme.css",
-      fontVariables: ["--font-public-sans"],
     }),
   ],
 });
