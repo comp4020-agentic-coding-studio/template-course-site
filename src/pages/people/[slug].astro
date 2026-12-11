@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import { getCourseStaticPaths } from "astro-course-university/content";
 import ContentLayout from "astro-theme-university/layouts/ContentLayout.astro";
+import { roleLabels } from "../../lib/roles";
 import { siteConfig } from "../../site-config";
 
 export const getStaticPaths = () => getCourseStaticPaths("people");
@@ -9,19 +10,8 @@ export const getStaticPaths = () => getCourseStaticPaths("people");
 const { entry: person } = Astro.props;
 const { Content } = await render(person);
 
-// Map the role enum to display labels rather than rendering the raw lowercase
-// value.
-const roleLabels: Record<string, string> = {
-  convenor: "Convenor",
-  tutor: "Tutor",
-  guest: "Guest lecturer",
-  other: "",
-};
 const roleLabel = person.data.role ? roleLabels[person.data.role] : undefined;
-// Astro's generated type does not retain the image/alt refinement relationship,
-// so narrow the alt at the rendering boundary as well.
-const rawPhotoAlt = (person.data as { photoAlt?: unknown }).photoAlt;
-const photoAlt = typeof rawPhotoAlt === "string" ? rawPhotoAlt : "";
+const photoAlt = person.data.photoAlt ?? "";
 // Every page owes a description --- it is what a search result and a shared
 // link show underneath the title.
 const description = person.data.description;
