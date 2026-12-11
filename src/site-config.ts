@@ -1,6 +1,7 @@
 import { defineSiteConfig } from "astro-theme-university/types";
 import { slopBranding } from "astro-theme-slop";
 import { courseMeta } from "./course-config";
+import { courseCollections } from "./course-collections";
 
 // The underlying collection and URL remain `sessions`; these labels are the
 // language students see. Change them to Studios, Tutorials, Expeditions, etc.
@@ -9,12 +10,9 @@ export const sessionLabels = {
   plural: "Sessions",
 } as const;
 
-export const graphCollections = ["sessions", "assessments", "lectures", "people"];
-
-export const courseApiCollections = [
-  ...graphCollections.map((key) => ({ key })),
-  { key: "policies", dir: "pages/policies" },
-];
+/** Every collection `RelatedContent` searches for `related:` edges: the graph
+ *  keys that are Astro collections (`policies` is a page, not one). */
+export const graphCollections = Object.keys(courseCollections).filter((key) => key !== "policies");
 
 export const siteConfig = defineSiteConfig({
   ...slopBranding,

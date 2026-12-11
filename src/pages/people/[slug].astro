@@ -1,15 +1,12 @@
 ---
 import { render } from "astro:content";
-import { getPublishedCollection } from "astro-course-university/content";
+import { getCourseStaticPaths } from "astro-course-university/content";
 import ContentLayout from "astro-theme-university/layouts/ContentLayout.astro";
 import { siteConfig } from "../../site-config";
 
-export async function getStaticPaths() {
-  const people = await getPublishedCollection("people");
-  return people.map((person) => ({ params: { slug: person.id }, props: { person } }));
-}
+export const getStaticPaths = () => getCourseStaticPaths("people");
 
-const { person } = Astro.props;
+const { entry: person } = Astro.props;
 const { Content } = await render(person);
 
 // Map the role enum to display labels rather than rendering the raw lowercase

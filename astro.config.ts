@@ -3,7 +3,7 @@ import courseGraph from "astro-course-university";
 import universityTheme from "astro-theme-university";
 import * as astromotion from "astromotion";
 import { courseMeta } from "./src/course-config.ts";
-import { courseApiCollections } from "./src/site-config.ts";
+import { courseCollections } from "./src/course-collections.ts";
 import { gitOrigin, resolveDeployment } from "./scripts/pages-base.ts";
 
 // Derived, never hardcoded --- see scripts/pages-base.ts for why.
@@ -43,7 +43,7 @@ export default defineConfig({
       },
     }),
     courseGraph({
-      collections: courseApiCollections,
+      collections: courseCollections,
       timezone: "Australia/Canberra",
       course: courseMeta,
       canonicalUrl: `https://courses.slop.university/${courseMeta.code}/`,

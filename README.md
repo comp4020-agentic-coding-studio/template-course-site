@@ -66,7 +66,7 @@ prints is a 404.
 
 - `src/content/` --- structured Markdown for `sessions`, `assessments`,
   `lectures` and `people`, validated against the schemas in
-  `src/content.config.ts`. The small placeholder set is a working example;
+  `src/course-collections.ts` and `src/content.config.ts`. The small placeholder set is a working example;
   replace it incrementally and keep the checks green.
 - `src/course-config.ts` --- the validated course record: SLOP code, title,
   description, tags, level, session and dates. The home page, navigation and
@@ -97,7 +97,7 @@ the generated course API.
 ## The content model
 
 Content is Markdown with frontmatter under `src/content/`, in four collections
-declared in `src/content.config.ts`: `sessions`, `assessments`, `lectures` and
+declared in `src/course-collections.ts` and `src/content.config.ts`: `sessions`, `assessments`, `lectures` and
 `people`. Sessions and lectures carry dates and, optionally, structured teacher
 references; assessments carry due dates, weights and an optional marking model;
 people are the cast list. The ordinary Markdown page at
@@ -105,9 +105,10 @@ people are the cast list. The ordinary Markdown page at
 node.
 
 Those four stay, because the programs and courses page reads them. A collection
-of your own is declared the same way in `src/content.config.ts`, listed in
-`graphCollections` in `src/site-config.ts` if it should carry `related:` edges
-and appear in the API, and given its pages under `src/pages/`.
+of your own is added to `courseCollections` in `src/course-collections.ts`, the
+one declaration that `src/content.config.ts`, the course API in
+`astro.config.ts` and `graphCollections` in `src/site-config.ts` all read, and
+given its pages under `src/pages/`.
 
 The collection key is the whole address. `sessions/getting-started` is the file
 `src/content/sessions/getting-started.md`, the page

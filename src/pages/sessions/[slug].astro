@@ -1,6 +1,6 @@
 ---
 import { render } from "astro:content";
-import { getPublishedCollection } from "astro-course-university/content";
+import { getCourseStaticPaths } from "astro-course-university/content";
 import RelatedContent from "astro-course-university/components/RelatedContent.astro";
 import SpecList from "astro-course-university/components/SpecList.astro";
 import ContentLayout from "astro-theme-university/layouts/ContentLayout.astro";
@@ -8,12 +8,9 @@ import TeachingTeam from "../../components/TeachingTeam.astro";
 import { formatCourseDate } from "../../lib/dates";
 import { graphCollections, sessionLabels, siteConfig } from "../../site-config";
 
-export async function getStaticPaths() {
-  const sessions = await getPublishedCollection("sessions");
-  return sessions.map((session) => ({ params: { slug: session.id }, props: { session } }));
-}
+export const getStaticPaths = () => getCourseStaticPaths("sessions");
 
-const { session } = Astro.props;
+const { entry: session } = Astro.props;
 const { Content } = await render(session);
 ---
 

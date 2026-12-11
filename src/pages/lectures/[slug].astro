@@ -1,6 +1,6 @@
 ---
 import { render } from "astro:content";
-import { getPublishedCollection } from "astro-course-university/content";
+import { getCourseStaticPaths } from "astro-course-university/content";
 import RelatedContent from "astro-course-university/components/RelatedContent.astro";
 import ContentLayout from "astro-theme-university/layouts/ContentLayout.astro";
 import { withBase } from "astro-theme-university/url";
@@ -8,12 +8,9 @@ import TeachingTeam from "../../components/TeachingTeam.astro";
 import { formatCourseDate } from "../../lib/dates";
 import { graphCollections, siteConfig } from "../../site-config";
 
-export async function getStaticPaths() {
-  const lectures = await getPublishedCollection("lectures");
-  return lectures.map((lecture) => ({ params: { slug: lecture.id }, props: { lecture } }));
-}
+export const getStaticPaths = () => getCourseStaticPaths("lectures");
 
-const { lecture } = Astro.props;
+const { entry: lecture } = Astro.props;
 const { Content } = await render(lecture);
 const title = `Week ${lecture.data.week}: ${lecture.data.title}`;
 ---

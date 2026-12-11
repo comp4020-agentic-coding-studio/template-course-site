@@ -1,73 +1,25 @@
 import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { courseNodeSchema } from "astro-course-university/schemas";
+import { defineCourseCollections } from "astro-course-university/schemas";
+import { courseCollections } from "./course-collections";
 
-const weekSchema = z.coerce.number().int().min(1).max(12);
 const courseNodeLoader = (dir: string) =>
   glob({ pattern: ["**/*.{md,mdx}", "!**/CLAUDE.md"], base: `src/content/${dir}` });
-const teacherRefs = z.array(reference("people")).min(1);
 
-const weightedMarking = z
-  .object({
-    mode: z.literal("weighted"),
-    criteria: z
-      .array(z.object({ name: z.string().trim().min(1), weight: z.number().positive() }))
-      .min(1),
-  })
-  .superRefine((marking, ctx) => {
-    const total = marking.criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
-    if (total !== 100) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["criteria"],
-        message: `criterion weights sum to ${total}, not 100`,
-      });
-    }
-  });
-
-const holisticMarking = z.object({
-  mode: z.literal("holistic"),
-  description: z.string().trim().min(40),
-});
+const teachers = z.array(reference("people")).min(1).optional();
+const courseNodes = defineCourseCollections(courseCollections);
 
 export const collections = {
+  ...courseNodes,
+  // Teacher refs need `reference()`, which only exists in this module.
   sessions: defineCollection({
-    loader: courseNodeLoader("sessions"),
-    schema: courseNodeSchema
-      .extend({
-        week: weekSchema,
-        date: z.coerce.date(),
-        teachers: teacherRefs.optional(),
-      })
-      .loose(),
+    loader: courseNodes.sessions.loader,
+    schema: courseNodes.sessions.schema.extend({ teachers }),
   }),
-
-  assessments: defineCollection({
-    loader: courseNodeLoader("assessments"),
-    schema: courseNodeSchema
-      .extend({
-        week: weekSchema,
-        due: z.coerce.date(),
-        weight: z.coerce.number().positive().max(100),
-        marking: z.discriminatedUnion("mode", [weightedMarking, holisticMarking]).optional(),
-      })
-      .loose(),
-  }),
-
   lectures: defineCollection({
-    loader: courseNodeLoader("lectures"),
-    schema: courseNodeSchema
-      .extend({
-        week: weekSchema,
-        date: z.coerce.date(),
-        teachers: teacherRefs.optional(),
-        slides: z
-          .string()
-          .regex(/^\/decks\/[a-z0-9-]+\/$/)
-          .optional(),
-      })
-      .loose(),
+    loader: courseNodes.lectures.loader,
+    schema: courseNodes.lectures.schema.extend({ teachers }),
   }),
 
   people: defineCollection({
